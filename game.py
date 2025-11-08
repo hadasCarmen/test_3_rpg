@@ -8,8 +8,17 @@ class Game:
     
     
     def start(self):
-        pass
-    
+        choose_user=self.show_menu()
+        while choose_user!= "f" and choose_user != "n":
+            choose_user=self.show_menu()
+        if choose_user=="f":
+            print("lets fight")
+            player1=self.create_player()
+            monster1=self.choose_random_monster()
+            self.battle(player1,monster1)
+        elif choose_user=="n":
+            print("cowerd.the game is over")
+        
     def show_menu(self):
         choose_user=input("choose f to fight or n to escape")
         return choose_user
@@ -40,11 +49,11 @@ class Game:
         first_player=randint(1,6)
         first_monster=randint(1,6)
         if first_monster>first_player:
-            first=self.monster
-            second=self.player
+            first=monster
+            second=player
         else:
-            first=self.player
-            second=self.monster
+            first=player
+            second=monster
         while True:
             first_throw=self.roll_dice(20)+first.speed
             if first_throw>second.armor_rating:
