@@ -4,6 +4,7 @@ from core.player import Healer
 from random import choice
 from core.orc import Orc
 from core.goblin import Goblin
+from core.boss import Boss
 class Game:
     
     
@@ -45,46 +46,94 @@ class Game:
         self.monster=monster1
         return monster1
     # monster=choose_random_monster()
+    
+    def create_board(self):
+        
+        arr1=[]
+        for j in range(8):
+            arr1.append(None)
+        for i in range (7):    
+            choice1=choice(["Goblin","Orc"])
+            if choice1=="Goblin":
+                monster=Goblin()
+            else:
+                monster=Orc()
+            arr1[i]=monster
+        arr1[7]=Boss()
+        self.board=arr1
+
+        
     def battle(self,player,monster):
-        first_player=randint(1,6)
-        first_monster=randint(1,6)
-        if first_monster>first_player:
-            first=monster
-            second=player
-        else:
-            first=player
-            second=monster
-        while True:
-            first_throw=self.roll_dice(20)+first.speed
-            if first_throw>second.armor_rating:
-                damge=self.roll_dice(6)+first.power
-                if first.name=="gobli" or first.name=="orci" :
-                  damge=first.attack(damge,first.weapon)
-                else:
-                    damge=first.attack(damge)
-                second.hp-=damge
-                if second.hp<=0:
-                    print(f"{first.name} won")
-                    print(first.name,first.hp)
-                    print(second.name,second.hp)
-                    return
-            second_throw=self.roll_dice(20)+second.speed
-            if second_throw>first.armor_rating:
-                damge=self.roll_dice(6)+second.power
-                if second.name=="gobli" or second.name=="orci":
-                    damge=second.attack(damge,second.weapon)
-                else:
-                    damge= second.attack(damge)
-                first.hp-=damge
-                if first.hp<=0:
-                    print(f"{second.name} won")
-                    print(first.name,first.hp)
-                    print(second.name,second.hp)
-                    return
-            print(first.name,first.hp)
-            print(second.name,second.hp)
+        
+        self.create_board()
+        room_monster=self.board
+        for i in range(len(room_monster)):
+    
+            first_player=randint(1,6)
+            first_monster=randint(1,6)
+            if first_monster>first_player:
+                first=room_monster[i]
+                second=player
+            else:
+                first=player
+                second=room_monster[i]
+            while True:
+                first_throw=self.roll_dice(20)+first.speed
+                if first_throw>second.armor_rating:
+                    damge=self.roll_dice(6)+first.power
+                    if first.name=="gobli" or first.name=="orci" or first.name=="bos":
+                        damge=first.attack(damge,first.weapon)
+                    else:
+                        damge=first.attack(damge)
+                    if first.name=="bos":
+                        if first.hp<=11:
+                            first.heal()
+                        else:
+                            second.hp-=damge
+                    else:
+                        second.hp-=damge
+                    if second.hp<=0:
+                        print(f"{first.name} won")
+                        print(first.name,first.hp)
+                        print(second.name,second.hp)
+                        if second.name!="gobli" and second.name!="orci":
+                            print("monster keel the player")
+                            return
+                        if i!=7:
+                            print("you can move to the next room")
+                        else:
+                            print("you beet the maze")
+                            return
+                second_throw=self.roll_dice(20)+second.speed
+                if second_throw>first.armor_rating:
+                    damge=self.roll_dice(6)+second.power
+                    if second.name=="gobli" or second.name=="orci" or second.name=="bos":
+                        damge=second.attack(damge,second.weapon)
+                    else:
+                        damge=second.attack(damge)
+                    if second.name=="bos":
+                        if second.hp<=11:
+                            second.heal()
+                        else:
+                            first.hp-=damge
+                    else:
+                        first.hp-=damge
+                    if first.hp<=0:
+                        print(f"{second.name} won")
+                        print(first.name,first.hp)
+                        print(second.name,second.hp)
+                        if first.name!="gobli" and first.name!="orci":
+                            print("monster keel the player")
+                            return
+                        if i!=7:
+                            print("you can move to the next room")
+                        else:
+                            print("you beet the maze")
+                            return
+                print(first.name,first.hp)
+                print(second.name,second.hp)
 
 
-            
+
     
     
